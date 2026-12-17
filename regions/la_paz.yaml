@@ -1,0 +1,56 @@
+# Zona de estudio. Para agregar otra región, copia este archivo, cambia bbox/EPSG
+# y ejecuta:  REGION=<id> make datos
+id: la_paz
+name: Departamento de La Paz
+# oeste, sur, este, norte (grados, WGS84): todo el departamento, del altiplano a la Amazonía
+bbox: [-69.66, -18.06, -66.72, -11.83]
+# Entorno de La Paz y El Alto: donde el modelo se diseñó y se comparó primero
+city_bbox: [-68.35, -16.75, -67.90, -16.30]
+# Solo se calculan las celdas dentro de este límite administrativo (código ISO en OpenStreetMap)
+boundary_iso: BO-L
+# UTM 19 Sur: distancias y áreas en metros
+epsg: 32719
+cell_size_m: 500
+years: [2001, 2025]
+climatology: [1991, 2020]
+center: [-68.125, -16.515]   # La Paz: punto de referencia de las comprobaciones de sequía
+
+# Capas oficiales del municipio (WFS). Son opcionales: si la región no tiene
+# un servicio equivalente, elimina este bloque y el modelo usa valores neutros.
+municipal_wfs:
+  url: https://sitservicios.lapaz.bo/geoserver/ows
+  ca_extra: globalsign-rsa-ov-ssl-ca-2018.pem
+  provider: Gobierno Autónomo Municipal de La Paz (SIT)
+  layers:
+    risk: sit:riesgo_riesgos2025opt
+    hazard: lapaz:riesgo_amenaza
+    geology: lapaz:geologia2025
+    macrodistricts: lapaz:macrodistritos_2020
+    zones: catastro:zonas
+    districts_el_alto: lapaz:distritoselalto
+
+# Ángulo de fricción efectivo (grados) por unidad geológica: cuánta pendiente soporta el
+# material. Son valores típicos de la literatura geotécnica para cada tipo de suelo o roca,
+# no ensayos locales; reemplázalos si cuentas con ellos. Gana la primera regla que coincida.
+# `deposit: true` marca los depósitos de deslizamientos ya ocurridos.
+geology_friction:
+  default: 28
+  rules:
+    - {match: deslizamiento activo, deg: 12, deposit: true}
+    - {match: deslizamiento, deg: 15, deposit: true}
+    - {match: flujo de barro, deg: 15}
+    - {match: torrente de barro, deg: 15}
+    - {match: formación la paz, deg: 18}      # arcillas y limos lacustres
+    - {match: coluvial, deg: 22}
+    - {match: relleno, deg: 22}
+    - {match: fluvioglacial, deg: 30}
+    - {match: glaciar, deg: 28}
+    - {match: purapurani, deg: 32}            # gravas
+    - {match: kaluyo, deg: 30}
+    - {match: calvario, deg: 30}
+    - {match: aluvial, deg: 30}
+    - {match: abanico, deg: 30}
+    - {match: terraza, deg: 32}
+    - {match: grava, deg: 32}
+    - {match: batolito, deg: 42}
+    - {match: formación, deg: 37}             # areniscas, cuarcitas y lutitas paleozoicas

@@ -1,0 +1,19 @@
+# Servidor con dominio propio: Caddy atiende los puertos 80 y 443 y se encarga del certificado.
+#   docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build
+# Necesita en .env: SITE_ADDRESS, PUBLIC_URL y POSTGRES_PASSWORD.
+
+services:
+  db:
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Define POSTGRES_PASSWORD en .env}
+  api:
+    environment:
+      COOKIE_SECURE: "true"
+      WEB_ORIGIN: ${PUBLIC_URL:?Define PUBLIC_URL en .env, por ejemplo https://midominio.com}
+  web:
+    environment:
+      SITE_ADDRESS: ${SITE_ADDRESS:?Define SITE_ADDRESS en .env, por ejemplo midominio.com}
+    ports: !override
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"

@@ -1,0 +1,86 @@
+name: geo-observatorio
+
+# Aplicación completa:            docker compose up -d --build     -> http://localhost:8088
+# Solo base de datos y caché:     docker compose up -d db redis    (para desarrollar)
+# Con la IA local en contenedor:  docker compose --profile ia up -d
+# Publicada con Cloudflare:       docker compose --profile tunel up -d
+
+services:
+  db:
+    image: postgis/postgis:17-3.5
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-geo}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-geo}
+      POSTGRES_DB: ${POSTGRES_DB:-geo}
+    ports:
+      # 55432 para no chocar con otros PostgreSQL que ya usen 5432 o 5433.
+      - "127.0.0.1:${DB_PORT:-55432}:5432"
+    volumes:
+      - db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-geo} -d ${POSTGRES_DB:-geo}"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--save", "", "--maxmemory", "128mb", "--maxmemory-policy", "allkeys-lru"]
+    ports:
+      - "127.0.0.1:${REDIS_PORT:-6380}:6379"
+
+  api:
+    build: backend
+    image: geo-observatorio-api
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-geo}:${POSTGRES_PASSWORD:-geo}@db:5432/${POSTGRES_DB:-geo}
+      REDIS_URL: redis://redis:6379/0
+      OLLAMA_URL: http://ollama:11434
+      OLLAMA_MODEL: ${OLLAMA_MODEL:-qwen3.5:4b}
+      WEB_ORIGIN: ${PUBLIC_URL:-http://localhost:8088}
+      COOKIE_SECURE: ${COOKIE_SECURE:-false}
+      ALERTS_EVERY_HOURS: ${ALERTS_EVERY_HOURS:-6}
+    depends_on:
+      db: { condition: service_healthy }
+      redis: { condition: service_started }
+
+  web:
+    build: frontend
+    image: geo-observatorio-web
+    restart: unless-stopped
+    environment:
+      SITE_ADDRESS: ${SITE_ADDRESS:-:80}
+      TRUSTED_PROXIES: ${TRUSTED_PROXIES:-127.0.0.1/32}
+    ports:
+      - "${WEB_BIND:-127.0.0.1}:${WEB_PORT:-8088}:80"
+    volumes:
+      - caddy:/data
+    depends_on:
+      api: { condition: service_healthy }
+
+  # La IA local es opcional: sin ella, Lana responde con las reglas y los cálculos.
+  ollama:
+    image: ollama/ollama
+    profiles: [ia]
+    restart: unless-stopped
+    volumes:
+      # Si ya usas Ollama en esta computadora, OLLAMA_MODELS_DIR=/usr/share/ollama/.ollama/models evita bajar el modelo otra vez.
+      - ${OLLAMA_MODELS_DIR:-ollama}:/root/.ollama/models
+
+  # Publica la web en un dominio de Cloudflare sin abrir puertos del router.
+  tunel:
+    image: cloudflare/cloudflared:latest
+    profiles: [tunel]
+    restart: unless-stopped
+    command: tunnel --no-autoupdate run
+    environment:
+      TUNNEL_TOKEN: ${TUNNEL_TOKEN:-}
+    depends_on: [web]
+
+volumes:
+  db:
+  caddy:
+  ollama:
