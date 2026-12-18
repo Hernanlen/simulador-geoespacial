@@ -1,0 +1,8 @@
+# Servidor con procesador ARM, como Oracle Cloud "Always Free".
+# La imagen oficial de PostGIS no existe para ARM: esta variante la construye a partir de db/Dockerfile.
+# En .env: COMPOSE_FILE=docker-compose.yml:docker-compose.prod.yml:docker-compose.arm.yml
+
+services:
+  db:
+    build: db
+    image: geo-observatorio-db

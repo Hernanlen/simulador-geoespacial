@@ -25,7 +25,7 @@ Para que Lana responda preguntas libres, añade la IA local: `docker compose --p
 `docker compose exec ollama ollama pull qwen3.5:4b`. Si Docker Desktop está instalado pero apagado, añade
 `DOCKER="docker --context default"` a los comandos `make`.
 
-**Publicarlo en un dominio propio:** [docs/DESPLIEGUE.md](docs/DESPLIEGUE.md).
+**Publicarlo en un dominio propio:** [docs/DESPLIEGUE.md](docs/DESPLIEGUE.md), con la opción gratuita de Oracle Cloud (procesador ARM).
 
 ## Desarrollo y descarga de datos
 
