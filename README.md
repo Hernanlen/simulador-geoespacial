@@ -3,6 +3,15 @@
 Plataforma web que une datos geoespaciales abiertos, un motor de escenarios «¿Qué pasa si…?» y una IA local
 para analizar tres riesgos: **deslizamiento**, **sequía** y **calor urbano**.
 
+![Simulación de deslizamiento con 40 % más de lluvia en el departamento de La Paz](docs/capturas/simulacion.webp)
+
+| Portada | Comparación de escenarios | Calor urbano |
+|---|---|---|
+| ![Portada con el Illimani, un velero y la oveja Lana](docs/capturas/portada.webp) | ![Dos mapas lado a lado: sin cambios y con más lluvia](docs/capturas/comparacion.webp) | ![Índice de calor urbano en el municipio de La Paz](docs/capturas/calor-urbano.webp) |
+
+**Tecnología:** React, TypeScript, MapLibre y Tailwind en el frontend; Python y FastAPI en la API; PostGIS y Redis para los
+datos; Ollama para la IA local; todo empaquetado con Docker.
+
 Cubre todo el departamento de La Paz (128.436 km² sin contar el agua abierta), del altiplano a la Amazonía: sus 20 provincias y
 87 municipios y, en la ciudad, los 9 macrodistritos de La Paz, los 14 distritos de El Alto y 118 barrios. **Fuera de la ciudad los
 índices casi no se han podido comprobar.**
